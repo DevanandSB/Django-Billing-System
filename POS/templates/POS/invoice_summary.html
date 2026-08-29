@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invoice Summary</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 900px; margin: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #000; padding: 8px; text-align: center; }
+        .summary-section { margin-top: 20px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <h2>Invoice Summary</h2>
+    <p><strong>Customer Email:</strong> {{ invoice.customer_email }}</p>
+
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Product ID</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Purchase Price</th>
+                <th>Tax Payable</th>
+                <th>Total Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in invoice.items.all %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.product.product_id }}</td>
+                <td>{{ item.unit_price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.purchase_price }}</td>
+                <td>{{ item.tax_payable }}</td>
+                <td>{{ item.total_price }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No items found for this invoice.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Calculation -->
+    <div class="summary-section">
+        <p><strong>Total price without tax:</strong> {{ invoice.total_price_without_tax }}</p>
+        <p><strong>Total tax payable:</strong> {{ invoice.total_tax_payable }}</p>
+        <p><strong>Net price (Rounded down):</strong> {{ invoice.net_price }}</p>
+        <p><strong>Balance payable to customer:</strong> {{ invoice.balance_payable }}</p>
+    </div>
+
+    <hr>
+
+    <div class="summary-section">
+        <h3>Balance Amount:</h3>
+        <ul>
+            {% for note_value, count in balance_breakdown.items %}
+                <li><strong>{{ note_value }}:</strong> {{ count }}</li>
+            {% empty %}
+                <li>Exact change provided or no cash balance due.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <a href="{% url 'billing_form' %}"><button type="button">Start New Bill</button></a>
+        <a href="{% url 'purchase_history' %}"><button type="button">View History</button></a>
+    </div>
+
+</body>
+</html>

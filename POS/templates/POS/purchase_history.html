@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Purchase History</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        table { width: 100%; max-width: 800px; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+        .search-box { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <h2>Customer Purchase History</h2>
+
+    <!-- Search Form -->
+    <div class="search-box">
+
+        <form method="GET" action="">
+            <label>Search by Customer Email:</label>
+            <input type="email" name="email" value="{{ request.GET.email }}" placeholder="Enter email ID" required>
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    {% if request.GET.email %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice ID</th>
+                    <th>Date & Time</th>
+                    <th>Net Price</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                <tr>
+                    <td>#{{ invoice.id }}</td>
+                    <td>{{ invoice.created_at|date:"M d, Y H:i" }}</td>
+                    <td>{{ invoice.net_price }}</td>
+                    <td>
+
+                        <a href="{% url 'invoice_summary' invoice.id %}"><button type="button">View Items</button></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center;">No previous purchases found for this email.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <div style="margin-top: 30px;">
+        <a href="{% url 'billing_form' %}"><button type="button">Back to Billing Page</button></a>
+    </div>
+
+</body>
+</html>
